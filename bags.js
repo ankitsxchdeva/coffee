@@ -313,6 +313,31 @@ function barrettsBag(sticker, stickerFill) {
 
 // ---------- the bags ----------
 
+// Lume Roasters: matte silver pouch, dark green panel, white sticker label with
+// "producer | region", "variety | process", notes and a one-word vibe, then the
+// cream LUME serif wordmark with a gold leaf sprig. Drawn from Ankit's photo of the bag.
+function lumeBag(lines) {
+  return (W, H) => pouch(W, H, "#DCDCD8", (f) => {
+    const GR = "#1F3A2E", GOLD = "#C9A04A", CREAM = "#F3EAD6";
+    const px = f.x - 2, pw = f.w + 4, py = f.y + f.h * 0.2, ph = f.h * 0.58;
+    const lx = px + 6, ly = py + 6, lw = pw * 0.8, lh = 22;
+    const cx = px + pw / 2 + 4, wy = py + ph - 14;
+    return `
+    <path d="M${f.x},${f.y + f.h * 0.55} q${f.w * 0.3},-6 ${f.w * 0.6},2" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${GR}"/>
+    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="1.5" fill="#FBFBF7" ${st(1.1)} transform="rotate(-2 ${lx} ${ly})"/>
+    <g transform="rotate(-2 ${lx} ${ly})">${lines.map((s, i) => t(lx + 3, ly + 5.5 + i * 4.6, 3.3, s, { a: "start" })).join("")}</g>
+    <g fill="${GOLD}" stroke="${GOLD}" stroke-width=".6">
+      <path d="M${cx - 24},${wy + 1} q2,-10 8,-16" fill="none" stroke-width="1"/>
+      <path d="M${cx - 21},${wy - 4} q-6,-2 -7,-7 q5,1 7,7z"/><path d="M${cx - 19},${wy - 9} q-5,-3 -5,-8 q5,2 5,8z"/>
+      <path d="M${cx - 21},${wy - 6} q5,-3 9,-1 q-4,3 -9,1z"/><path d="M${cx - 18},${wy - 12} q4,-4 8,-3 q-3,4 -8,3z"/>
+    </g>
+    ${t(cx + 4, wy, 17, "LUME", { f: F.serif, fill: CREAM, w: 700, ls: -0.5 })}
+    ${t(cx + 6, wy + 6.5, 3.2, "COFFEE ROASTERS", { fill: CREAM, ls: 1, rot: -2 })}
+    ${t(px + pw - 7, wy - 2, 5, "Vis", { f: F.script, fill: GOLD, rot: -70 })}`;
+  });
+}
+
 const BAGS = [
   // ---- August 2026
   {
@@ -601,6 +626,17 @@ const BAGS = [
       ${t(lx + 3, by + 11.5, 4, "Washed · Jan. '26 Harvest · 2400 m.", { f: F.script, fill: G, a: "start" })}
       ${t(lx + 3, by + 17, 3.6, "FLOWERCHILDCOFFEE.com", { f: F.hand, fill: G, a: "start", ls: 0.6 })}`;
     }, { zip: false, notch: false }),
+  },
+  {
+    // Free Discord sample (only shipping paid); 150 g each per Ankit. Details from Lume's shop listings.
+    id: "lume-danche", date: "2026-11-27", roaster: "Lume Roasters", vendor: "Lume Roasters",
+    coffee: "Danche", detail: "Landrace, washed · Geden, Ethiopia", size: "150 g",
+    W: 100, H: 132, draw: lumeBag(["Habtamu Fikadu | Geden, Ethiopia", "Landrace | Washed", "Apricot, Melon, Pineapple", "Floral"]),
+  },
+  {
+    id: "lume-kiambu", date: "2026-11-27", roaster: "Lume Roasters", vendor: "Lume Roasters",
+    coffee: "Kiambu AA", detail: "SL28, SL34 & Ruiru 11, washed · Kaira-ini, Kiambu, Kenya", size: "150 g",
+    W: 100, H: 132, draw: lumeBag(["Kaira-ini | Kiambu, Kenya", "SL28, SL34, Ruiru 11 | Washed", "Blackberry, Grapefruit, Clove", "Tangy"]),
   },
 ];
 
