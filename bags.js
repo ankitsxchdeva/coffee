@@ -638,6 +638,12 @@ const BAGS = [
     coffee: "Kiambu AA", detail: "SL28, SL34 & Ruiru 11, washed · Kaira-ini, Kiambu, Kenya", size: "150 g",
     W: 100, H: 132, draw: lumeBag(["Kaira-ini | Kiambu, Kenya", "SL28, SL34, Ruiru 11 | Washed", "Blackberry, Grapefruit, Clove", "Tangy"]),
   },
+  {
+    // Pink sleeve and lines from Ankit's photo of the box.
+    id: "sey-nyamindi-lot-1", date: "2026-12-02", roaster: "SEY", vendor: "SEY",
+    coffee: "Gerald Njagi", detail: "SL*, washed · Nyamindi, Lot #1 · Kenya", size: "125 g",
+    W: 104, H: 104, draw: seyBox("#F5AAC9", "#111", "Gerald Njagi", ["NYAMINDI - LOT #1", "SL* - WASHED"], "Kenya"),
+  },
 ];
 
 if (typeof module !== "undefined") module.exports = { BAGS };
