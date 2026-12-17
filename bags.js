@@ -511,8 +511,8 @@ const BAGS = [
   // ---- November 2026
   {
     id: "ceto-hyperlight", date: "2026-11-04", roaster: "CETO", vendor: "CETO",
-    coffee: "Hyperlight", detail: "First monthly subscription bag", size: "115 g",
-    W: 104, H: 122, draw: cetoBag("Hyperlight", "Monthly subscription", [], null),
+    coffee: "Kathakwa AB Hyper Light", detail: "First Hyperlight subscription bag · sub 8% moisture loss · Washed · Embu, Kenya", size: "115 g",
+    W: 104, H: 122, draw: cetoBag("Kathakwa AB", "Hyper light · Embu, Kenya", ["Hibiscus", "Roselle", "Red Currants"], 0),
   },
   {
     id: "walnuts-halo-golden-honey", date: "2026-11-04", roaster: "Walnuts Coffee", vendor: "Walnuts Coffee",
