@@ -160,6 +160,21 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTag(); });
   document.addEventListener("click", (e) => { if (!main.contains(e.target)) closeTag(); });
 
+  // Light/dark switch. With no saved choice the page follows the system setting.
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme");
+  const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+  const syncThemeBtn = () => themeBtn.setAttribute("aria-label", isDark() ? "Switch to light mode" : "Switch to dark mode");
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncThemeBtn();
+  });
+  sysDark.addEventListener("change", syncThemeBtn);
+  syncThemeBtn();
+
   let w = 0;
   window.addEventListener("resize", () => { if (main.clientWidth !== w) { w = main.clientWidth; layout(); } });
   document.fonts?.ready.then(() => {});
