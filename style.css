@@ -1,15 +1,33 @@
 :root {
-  --ink: #2b211c;
-  --wall: #f7ead3;
-  --wall-dot: #ecd9b8;
-  --wood: #c4834a;
-  --wood-dark: #94592b;
-  --wood-light: #dba06a;
-  --paper: #fffaf0;
-  --accent: #d9534f;
+  /* Light is the shop by day; dark is the same shelf after hours.
+     The page follows the system setting unless the toggle picks one. */
+  color-scheme: light dark;
+  --ink: light-dark(#2b211c, #f1e4cc);        /* text and hand-drawn outlines */
+  --line: light-dark(#2b211c, #0f0c0a);       /* plank and bracket outlines */
+  --shadow: light-dark(#2b211c, #0b0806);     /* hard offset shadows on signs and tags */
+  --wall: light-dark(#f7ead3, #1d1713);
+  --wall-dot: light-dark(#ecd9b8, #2a211b);
+  --wood: light-dark(#c4834a, #8f5a30);
+  --wood-dark: light-dark(#94592b, #5c3719);
+  --wood-light: light-dark(#dba06a, #a8703f);
+  --paper: light-dark(#fffaf0, #2b231d);
+  --tape: light-dark(rgba(240, 201, 143, .85), rgba(196, 150, 92, .7));
+  --label: light-dark(#94592b, #d9a56e);      /* roaster line on the tag */
+  --muted: light-dark(#6b5a4e, #bba894);
+  --plank-drop: light-dark(rgba(43, 33, 28, .18), rgba(0, 0, 0, .45));
+  --bag-edge: drop-shadow(2px 0 0 rgba(43, 33, 28, .12));
+  --accent: light-dark(#d9534f, #f08a7e);
   --hand: "Patrick Hand", "Comic Sans MS", cursive;
   --display: "Caveat Brush", "Caveat", cursive;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* After hours, a faint warm rim keeps the dark bags off the dark wall. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bag-edge: drop-shadow(0 0 .6px rgba(255, 228, 190, .55)) drop-shadow(0 0 5px rgba(255, 206, 150, .14)); }
+}
+:root[data-theme="dark"] { --bag-edge: drop-shadow(0 0 .6px rgba(255, 228, 190, .55)) drop-shadow(0 0 5px rgba(255, 206, 150, .14)); }
 
 * { box-sizing: border-box; }
 
@@ -37,7 +55,7 @@ body {
   line-height: 1;
   margin: 0;
   transform: rotate(-2deg);
-  text-shadow: 3px 3px 0 #f0c98f;
+  text-shadow: 3px 3px 0 var(--tape);
 }
 
 main {
@@ -56,7 +74,7 @@ main {
   background: var(--paper);
   border: 2.5px solid var(--ink);
   border-radius: 6px 10px 5px 9px;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
   transform: rotate(-1.5deg);
   position: relative;
 }
@@ -67,7 +85,7 @@ main {
   top: -10px; left: 50%;
   width: 46px; height: 16px;
   margin-left: -23px;
-  background: rgba(240, 201, 143, .85);
+  background: var(--tape);
   transform: rotate(4deg);
 }
 .sign h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; }
@@ -87,9 +105,9 @@ main {
   height: 24px;
   margin-top: -5px;
   background: linear-gradient(var(--wood-light) 0 7px, var(--wood) 7px 100%);
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   border-radius: 5px 7px 6px 4px;
-  box-shadow: 0 7px 0 rgba(43, 33, 28, .18);
+  box-shadow: 0 7px 0 var(--plank-drop);
 }
 .plank::before, .plank::after {
   /* brackets */
@@ -98,7 +116,7 @@ main {
   top: 18px;
   width: 22px; height: 26px;
   background: var(--wood-dark);
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   border-top: 0;
   border-radius: 0 0 0 22px;
 }
@@ -119,7 +137,7 @@ main {
   transform-origin: 50% 100%;
   transition: transform .18s cubic-bezier(.3, 1.6, .5, 1);
 }
-.bag svg { display: block; overflow: visible; filter: drop-shadow(2px 0 0 rgba(43, 33, 28, .12)); }
+.bag svg { display: block; overflow: visible; filter: var(--bag-edge); }
 .bag:nth-child(3n) { transform: rotate(-1.5deg); }
 .bag:nth-child(4n+1) { transform: rotate(1.2deg); }
 .bag:hover, .bag:focus-visible, .bag[aria-expanded="true"] { transform: translateY(-10px) rotate(-3deg) scale(1.04); z-index: 3; }
@@ -133,7 +151,7 @@ main {
   background: var(--paper);
   border: 2.5px solid var(--ink);
   border-radius: 10px 14px 9px 12px;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
   font-size: 17px;
   pointer-events: none;
 }
@@ -148,14 +166,43 @@ main {
   transform: rotate(45deg);
 }
 .tag.below::after { bottom: auto; top: -11px; transform: rotate(225deg); }
-.tag .r { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--wood-dark); }
+.tag .r { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--label); }
 .tag .c { font-family: var(--display); font-size: 27px; line-height: 1.05; margin: 2px 0 4px; }
 .tag .d { margin: 0; }
-.tag .m { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: #6b5a4e; }
+.tag .m { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--muted); }
 
+
+/* light/dark switch, pinned like a little sign in the corner */
+.theme {
+  all: unset;
+  position: fixed;
+  top: 14px; right: 14px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 9px 12px 8px 11px;
+  box-shadow: 3px 3px 0 var(--shadow);
+  transform: rotate(3deg);
+  transition: transform .18s cubic-bezier(.3, 1.6, .5, 1);
+}
+.theme:hover { transform: rotate(-3deg) scale(1.06); }
+.theme:focus-visible { outline: 3px dashed var(--accent); outline-offset: 4px; }
+.theme svg { width: 24px; height: 24px; overflow: visible; }
+.theme .moon { display: none; }
+:root[data-theme="dark"] .theme .sun { display: none; }
+:root[data-theme="dark"] .theme .moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .sun { display: none; }
+  :root:not([data-theme="light"]) .theme .moon { display: block; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .bag { transition: none; }
+  .bag, .theme { transition: none; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
