@@ -206,7 +206,7 @@ function beansPouch(frame, band, bandText, notes, info, bottom, fruit, fonk) {
 }
 
 // CETO: kraft paper bag, rough top edge, blue + orange label lower-left (from the user's photo)
-function cetoBag(name, origin, notes, funk) {
+function cetoBag(name, origin, notes, funk, grams = "115g") {
   return (W, H) => {
     const x = 5, y = 9, w = W - 10, h = H - 14;
     let top = `M${x},${y + 3}`;
@@ -227,7 +227,7 @@ function cetoBag(name, origin, notes, funk) {
     ${notes.length ? notes.map((n, i) => t(lx + 3, ly + lh * 0.59 + i * 4.2, 3, n, { a: "start", w: 600 })).join("") : [0, 1, 2].map((i) => scrib(lx + 3, ly + lh * 0.57 + i * 4.2, lw * 0.6, { op: 0.55, sw: 1 })).join("")}
     ${funk == null ? "" : t(lx + 4, ly + lh - 8, 2.4, `Funk ${funk}/5`, { a: "start" })}
     ${scrib(lx + 4, ly + lh - 4, lw * 0.55, { op: 0.4, sw: 0.9 })}
-    ${t(lx + lw - 2, ly + lh - 3, 3, "115g", { a: "end", w: 600 })}
+    ${t(lx + lw - 2, ly + lh - 3, 3, grams, { a: "end", w: 600 })}
     <path d="${body}" fill="none" ${st()}/>
     ${shine(x + 8, y + h * 0.15, h * 0.25, 0.35)}`;
   };
@@ -336,6 +336,19 @@ function lumeBag(lines) {
     ${t(cx + 6, wy + 6.5, 3.2, "COFFEE ROASTERS", { fill: CREAM, ls: 1, rot: -2 })}
     ${t(px + pw - 7, wy - 2, 5, "Vis", { f: F.script, fill: GOLD, rot: -70 })}`;
   });
+}
+
+// Base Coat Coffee: plain white 100 g pouch with a kraft label. Stand-in look until there's a photo of the real bag.
+function baseCoatPouch(name, lines) {
+  return (W, H) => pouch(W, H, "#F4F1EA", (f) => {
+    const lx = f.x + 9, lw = f.w - 18, ly = f.y + f.h * 0.3, lh = f.h * 0.5;
+    return `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="#D9BF94" ${st(1.5)}/>
+      ${t(lx + lw / 2, ly + 11, 7.5, "BASE COAT", { f: F.sans, w: 700, ls: 0.6 })}
+      <path d="M${lx + 6},${ly + 15} L${lx + lw - 6},${ly + 15}" stroke="${INK}" stroke-width="1"/>
+      ${t(lx + lw / 2, ly + 25, name.length > 12 ? 6.4 : 7.4, name, { f: F.hand, w: 600 })}
+      ${lines.map((l, i) => t(lx + lw / 2, ly + 34 + i * 6, 3.6, l, { f: F.sans })).join("")}
+      ${t(lx + lw / 2, ly + lh - 4, 3.6, "100g · EXTRA LIGHT", { w: 600 })}`;
+  }, { zip: true, notch: true, shade: 0.12 });
 }
 
 const BAGS = [
@@ -643,6 +656,35 @@ const BAGS = [
     id: "sey-nyamindi-lot-1", date: "2026-12-02", roaster: "SEY", vendor: "SEY",
     coffee: "Gerald Njagi", detail: "SL*, washed · Nyamindi, Lot #1 · Kenya", size: "125 g",
     W: 104, H: 104, draw: seyBox("#F5AAC9", "#111", "Gerald Njagi", ["NYAMINDI - LOT #1", "SL* - WASHED"], "Kenya"),
+  },
+  {
+    // Details from CETO's product listing.
+    id: "ceto-honduras-maya-decaf", date: "2026-12-09", roaster: "CETO", vendor: "CETO",
+    coffee: "Honduras Maya Decaf", detail: "Field blend, Mountain Water Process decaf · Honduras", size: "115 g",
+    W: 104, H: 122, draw: cetoBag("Maya Decaf", "Honduras · Mountain Water", ["Wild Flower Honey", "Raspberry Cordial", "Raisinets"], 1),
+  },
+  {
+    // December Hyperlight charge. CETO hasn't named the coffee yet (their newsletter says it's one from the advent calendar).
+    id: "ceto-hyperlight-20261215", date: "2026-12-15", roaster: "CETO", vendor: "CETO",
+    coffee: "Hyperlight subscription, December bag", detail: "Hyperlight roast · coffee not named yet", size: "115 g",
+    W: 104, H: 122, draw: cetoBag("Hyperlight Dec.", "Coffee to be announced", [], null),
+  },
+  {
+    // First Two Bag subscription box: December's coffees per Base Coat's subscription page. Details from Base Coat's listings.
+    id: "basecoat-eliza-3x3", date: "2026-12-15", roaster: "Base Coat Coffee", vendor: "Base Coat Coffee",
+    coffee: "Eliza Green Tip Gesha, 3x3", detail: "Green Tip Gesha, washed (72 hr oxidation, 3 days in mucilage) · Choco Vilcamundo, Ecuador", size: "100 g",
+    W: 96, H: 124, draw: baseCoatPouch("Eliza 3x3", ["Green Tip Gesha · Washed", "Ecuador", "Hibiscus · Red Berries"]),
+  },
+  {
+    id: "basecoat-san-luis-laguna", date: "2026-12-15", roaster: "Base Coat Coffee", vendor: "Base Coat Coffee",
+    coffee: "San Luis \"Laguna\" Sudan Rume", detail: "Sudan Rume, traditionally washed · San Luis, Tolima, Colombia", size: "100 g",
+    W: 96, H: 124, draw: baseCoatPouch("San Luis Laguna", ["Sudan Rume · Washed", "Tolima, Colombia", "Rhubarb · Gooseberry · Violet"]),
+  },
+  {
+    // Early-access add-on; the email lists it as a 100 g bag. CETO's site doesn't list this coffee's details.
+    id: "ceto-rested-yule-14", date: "2026-12-18", roaster: "CETO", vendor: "CETO",
+    coffee: "Rested Yule Coffee No. 14", detail: "Advent calendar coffee No. 14, rested", size: "100 g",
+    W: 100, H: 116, draw: cetoBag("Yule No. 14", "Rested · Yule calendar", [], null, "100g"),
   },
 ];
 
