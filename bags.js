@@ -386,6 +386,28 @@ function cetoYuleBag(no, name, line, notes) {
   }, { g: 8, crimp: true });
 }
 
+// A small clear zip baggie from a group split, with a masking-tape label in marker.
+function splitBaggie(split, lines, grams) {
+  return (W, H) => {
+    const x = 4, y = 4, w = W - 8, h = H - 8;
+    const beans = Array.from({ length: Math.max(3, Math.round(w / 9)) }, (_, i) => {
+      const bx = x + 6 + (i * (w - 12)) / Math.max(2, Math.round(w / 9) - 1), by = y + h - 7 - (i % 2) * 3;
+      return `<ellipse cx="${bx.toFixed(1)}" cy="${by}" rx="3.2" ry="2.3" fill="#6B4129" transform="rotate(${(i * 37) % 60 - 30} ${bx.toFixed(1)} ${by})"/><path d="M${(bx - 2).toFixed(1)},${by} q2,-.8 4,0" stroke="#3A2215" stroke-width=".6" fill="none"/>`;
+    }).join("");
+    const ly = y + 13, lh = 27;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#EAF2F5" fill-opacity=".75"/>
+      ${beans}
+      <path d="M${x},${y + 7} L${x + w},${y + 7}" stroke="#C24B4B" stroke-opacity=".7" stroke-width="1.6"/>
+      <path d="M${x},${y + 10} L${x + w},${y + 10}" stroke="${INK}" stroke-opacity=".3" stroke-width="1"/>
+      <rect x="${x + 3}" y="${ly}" width="${w - 6}" height="${lh}" fill="#EFE3C3" transform="rotate(-2 ${x + w / 2} ${ly})"/>
+      ${t(x + w / 2, ly + 7.5, 5.2, split, { f: F.marker, w: 600 })}
+      ${lines.map((l, i) => t(x + w / 2, ly + 13.5 + i * 5, 3.9, l, { f: F.marker })).join("")}
+      ${t(x + w / 2, ly + 13.5 + lines.length * 5, 3.6, grams, { f: F.marker, fill: "#7A5B3A" })}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" ${st(2)}/>
+      ${shine(x + 5, y + 14, h * 0.3, 0.6)}`;
+  };
+}
+
 const BAGS = [
   // ---- August 2026
   {
@@ -716,10 +738,52 @@ const BAGS = [
     W: 96, H: 124, draw: baseCoatPouch("San Luis Laguna", ["Sudan Rume · Washed", "Tolima, Colombia", "Rhubarb · Gooseberry · Violet"]),
   },
   {
+    // Group split (his screenshot): estimate $2.60, awaiting confirmation.
+    id: "split-gwo-tadese-teko", date: "2026-12-17", roaster: "gwo", vendor: "gwo split",
+    coffee: "Mr. Tadese Teko", detail: "Washed · Ethiopia · group split", size: "10 g",
+    W: 46, H: 58, draw: splitBaggie("gwo", ["Tadese Teko", "Washed"], "10g"),
+  },
+  {
+    // Group split (his screenshot): $4.79 coffee + $0.59 inbound, awaiting confirmation.
+    id: "split-anamorphic-ruronzi", date: "2026-12-17", roaster: "Anamorphic Coffee", vendor: "Anamorphic Coffee split",
+    coffee: "Ruronzi", detail: "Rwanda · group split", size: "30 g",
+    W: 56, H: 70, draw: splitBaggie("Anamorphic", ["Ruronzi", "Rwanda"], "30g"),
+  },
+  {
     // Early-access add-on, 100 g per the order email. Details and art from Ankit's screenshot of CETO's listing.
     id: "ceto-rested-yule-14", date: "2026-12-18", roaster: "CETO", vendor: "CETO",
     coffee: "No. 14, Esmeralda Private Collection", detail: "Gesha, washed · Panama · rested Yule calendar coffee", size: "100 g",
     W: 100, H: 124, draw: cetoYuleBag("14", "Esmeralda Private Collection", "PANAMA · GESHA · WASHED", "Jasmine, Florals, Citrus Candy"),
+  },
+  {
+    // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
+    id: "split-wonton-lenin-flores", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    coffee: "Lenin Flores Washed Gesha", detail: "Gesha, washed · Peru · group split", size: "15 g",
+    W: 48, H: 62, draw: splitBaggie("Wonton", ["Lenin Flores", "Gesha"], "15g"),
+  },
+  {
+    // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
+    id: "split-wonton-habtamu-danche", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    coffee: "Habtamu Danche Washed Heirlooms", detail: "Heirloom, washed · Danche, Ethiopia · group split", size: "15 g",
+    W: 48, H: 62, draw: splitBaggie("Wonton", ["Habtamu", "Danche"], "15g"),
+  },
+  {
+    // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
+    id: "split-wonton-jorge-rojas", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    coffee: "Jorge Rojas Washed Chiroso", detail: "Chiroso, washed · Colombia · group split", size: "15 g",
+    W: 48, H: 62, draw: splitBaggie("Wonton", ["Jorge Rojas", "Chiroso"], "15g"),
+  },
+  {
+    // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
+    id: "split-wonton-bare", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    coffee: "Bare Special Prep", detail: "Special prep · Ethiopia · group split", size: "15 g",
+    W: 48, H: 62, draw: splitBaggie("Wonton", ["Bare", "Special Prep"], "15g"),
+  },
+  {
+    // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
+    id: "split-wonton-basha-bekele", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    coffee: "Basha Bekele Gonjobe Natural", detail: "Natural · Gonjobe, Ethiopia · group split", size: "15 g",
+    W: 48, H: 62, draw: splitBaggie("Wonton", ["Basha Bekele", "Gonjobe"], "15g"),
   },
 ];
 
