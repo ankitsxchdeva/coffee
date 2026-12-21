@@ -386,26 +386,69 @@ function cetoYuleBag(no, name, line, notes) {
   }, { g: 8, crimp: true });
 }
 
-// A small clear zip baggie from a group split, with a masking-tape label in marker.
-function splitBaggie(split, lines, grams) {
-  return (W, H) => {
-    const x = 4, y = 4, w = W - 8, h = H - 8;
-    const beans = Array.from({ length: Math.max(3, Math.round(w / 9)) }, (_, i) => {
-      const bx = x + 6 + (i * (w - 12)) / Math.max(2, Math.round(w / 9) - 1), by = y + h - 7 - (i % 2) * 3;
-      return `<ellipse cx="${bx.toFixed(1)}" cy="${by}" rx="3.2" ry="2.3" fill="#6B4129" transform="rotate(${(i * 37) % 60 - 30} ${bx.toFixed(1)} ${by})"/><path d="M${(bx - 2).toFixed(1)},${by} q2,-.8 4,0" stroke="#3A2215" stroke-width=".6" fill="none"/>`;
+
+// GWO Coffee: white bag, square fluid-paint art (pink, peach, yellow, lime cells), black name block
+// and the "gwo" script mark. From the bag picture on gwo.coffee.
+function gwoBag(name, lines, notes) {
+  return (W, H) => flatBag(W, H, "#FFFFFF", (f) => {
+    const ax = f.x + 5, ay = f.y + 15, aw = f.w - 10, ah = aw * 0.92;
+    const cid = uid();
+    const cols = ["#F6B9A6", "#FBD7B5", "#F7F08A", "#C8F04A", "#F4A6B5", "#FFE6C9", "#E2F7A0"];
+    let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const blobs = Array.from({ length: 34 }, (_, i) => {
+      const bx = ax + rnd() * aw, by = ay + rnd() * ah, r = 3 + rnd() * 9, c = cols[i % cols.length];
+      return `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * (0.6 + rnd() * 0.6)).toFixed(1)}" fill="${c}" fill-opacity=".85" transform="rotate(${Math.round(rnd() * 180)} ${bx.toFixed(1)} ${by.toFixed(1)})"/>`;
     }).join("");
-    const ly = y + 13, lh = 27;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#EAF2F5" fill-opacity=".75"/>
-      ${beans}
-      <path d="M${x},${y + 7} L${x + w},${y + 7}" stroke="#C24B4B" stroke-opacity=".7" stroke-width="1.6"/>
-      <path d="M${x},${y + 10} L${x + w},${y + 10}" stroke="${INK}" stroke-opacity=".3" stroke-width="1"/>
-      <rect x="${x + 3}" y="${ly}" width="${w - 6}" height="${lh}" fill="#EFE3C3" transform="rotate(-2 ${x + w / 2} ${ly})"/>
-      ${t(x + w / 2, ly + 7.5, 5.2, split, { f: F.marker, w: 600 })}
-      ${lines.map((l, i) => t(x + w / 2, ly + 13.5 + i * 5, 3.9, l, { f: F.marker })).join("")}
-      ${t(x + w / 2, ly + 13.5 + lines.length * 5, 3.6, grams, { f: F.marker, fill: "#7A5B3A" })}
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" ${st(2)}/>
-      ${shine(x + 5, y + 14, h * 0.3, 0.6)}`;
-  };
+    const cells = Array.from({ length: 26 }, () => `<circle cx="${(ax + rnd() * aw).toFixed(1)}" cy="${(ay + rnd() * ah).toFixed(1)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" fill="none" stroke="#fff" stroke-width=".7"/>`).join("");
+    const ty = ay + ah + 9;
+    return `<defs><clipPath id="${cid}"><rect x="${ax}" y="${ay}" width="${aw}" height="${ah}"/></clipPath></defs>
+      <rect x="${ax}" y="${ay}" width="${aw}" height="${ah}" fill="#FDF6F2"/>
+      <g clip-path="url(#${cid})">${blobs}${cells}
+        <path d="M${ax},${ay + ah * 0.55} C${ax + aw * 0.3},${ay + ah * 0.45} ${ax + aw * 0.6},${ay + ah * 0.6} ${ax + aw},${ay + ah * 0.42}" fill="none" stroke="#B8E62E" stroke-width="2"/>
+      </g>
+      ${t(ax, ty, 4.4, name, { a: "start", w: 700 })}
+      ${lines.map((l, i) => t(ax, ty + 5.5 + i * 4.4, 3.5, l, { a: "start" })).join("")}
+      ${t(ax, ty + 6.5 + lines.length * 4.4, 2.9, notes, { a: "start", fill: "#9A9A9A" })}
+      ${t(ax + aw, ty + 8, 8, "gwo", { f: F.script, a: "end", w: 700 })}
+      ${t(ax + aw, ty + 11.5, 2.3, "Coffee", { a: "end" })}`;
+  }, { g: 7, crimp: true });
+}
+
+// Anamorphic Coffee light roast bag: white, giant condensed "ANAMORPHIC" in black, a barcode-like ruler
+// across the top and bottom, and a purple label with yellow text and a yellow sunburst. From anamorphiccoffee.com.
+function anamorphicBag(name, rows, grams) {
+  return (W, H) => flatBag(W, H, "#F4F4F2", (f) => {
+    const x = f.x, y = f.y, w = f.w, h = f.h;
+    const ruler = (yy) => Array.from({ length: Math.floor((w - 8) / 1.6) }, (_, i) => `<path d="M${(x + 4 + i * 1.6).toFixed(1)},${yy} l0,${i % 5 === 0 ? 4 : 2.4}" stroke="${INK}" stroke-width=".55"/>`).join("");
+    const slot = (w - 8) / 10, fs = h * 0.56;
+    const big = [..."ANAMORPHIC"].map((ch, i) => `<text transform="translate(${(x + 4 + slot * (i + 0.5)).toFixed(1)} ${(y + h * 0.7).toFixed(1)}) scale(${(slot / (fs * 0.62)).toFixed(3)} 1)" font-family="'Oswald', 'Arial Narrow', Impact, sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" fill="#111" text-anchor="middle">${ch}</text>`).join("");
+    const lx = x + w * 0.3, ly = y + h * 0.5, lw = w * 0.64, lh = h * 0.4;
+    const sx = lx + lw - 7, sy = ly + lh * 0.62;
+    const sun = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return `<path d="M${(sx + 1.2 * Math.cos(a)).toFixed(1)},${(sy + 1.2 * Math.sin(a)).toFixed(1)} L${(sx + 5 * Math.cos(a)).toFixed(1)},${(sy + 5 * Math.sin(a)).toFixed(1)}" stroke="#F2E640" stroke-width=".55"/>`; }).join("");
+    const Y = "#F2E640";
+    return `${ruler(y + 14)}
+      ${big}
+      ${ruler(y + h - 8)}
+      ${t(x + 5, y + h * 0.83, 2.4, "ANAMORPHIC", { a: "start", w: 700 })}${t(x + w - 5, y + h * 0.83, 2.4, "COFFEE", { a: "end", w: 700 })}
+      <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#5B2A86"/>
+      <path d="M${lx + 2},${ly + 6} l0,-4 l4,0 M${lx + lw - 2},${ly + lh - 6} l0,4 l-4,0" fill="none" stroke="${Y}" stroke-width=".7"/>
+      ${t(lx + 4, ly + 7, 4.4, name.toUpperCase(), { f: "'Courier New', monospace", fill: Y, a: "start", w: 700 })}
+      ${t(lx + lw - 3, ly + 6.5, 2.6, grams, { f: "'Courier New', monospace", fill: Y, a: "end" })}
+      ${rows.map((r, i) => t(lx + 4, ly + 11 + i * 2.9, 1.7, r, { f: "'Courier New', monospace", fill: Y, a: "start" })).join("")}
+      ${sun}
+      ${t(lx + 4, ly + lh - 2.5, 3, "LIGHT \u2192", { f: "'Courier New', monospace", fill: Y, a: "start", w: 700 })}`;
+  }, { g: 6, crimp: false });
+}
+
+// Generic small kraft pouch with a plain white label, for split coffees with no bag art of their own.
+function genericSplitPouch(name, lines, grams) {
+  return (W, H) => pouch(W, H, "#C9A273", (f) => {
+    const lx = f.x + 5, lw = f.w - 10, ly = f.y + f.h * 0.36, lh = f.h * 0.44;
+    return `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="1.5" fill="#FBF8EE" ${st(1.2)}/>
+      ${t(lx + lw / 2, ly + 7.5, name.length > 12 ? 3.3 : name.length > 11 ? 3.7 : 4.8, name, { f: F.hand, w: 600 })}
+      ${lines.map((l, i) => t(lx + lw / 2, ly + 13 + i * 4.6, 3.3, l, { f: F.hand })).join("")}
+      ${t(lx + lw / 2, ly + lh - 2.5, 3.2, grams, { w: 600 })}`;
+  }, { zip: true, notch: false, shade: 0.14 });
 }
 
 const BAGS = [
@@ -740,14 +783,14 @@ const BAGS = [
   {
     // Group split (his screenshot): estimate $2.60, awaiting confirmation.
     id: "split-gwo-tadese-teko", date: "2026-12-17", roaster: "gwo", vendor: "gwo split",
-    coffee: "Mr. Tadese Teko", detail: "Washed · Ethiopia · group split", size: "10 g",
-    W: 46, H: 58, draw: splitBaggie("gwo", ["Tadese Teko", "Washed"], "10g"),
+    coffee: "Mr. Tadese Teko", detail: "Heirloom, washed · Halo Beriti, Yirgacheffe, Ethiopia · group split", size: "10 g",
+    W: 74, H: 104, draw: gwoBag("Mr. Tadese Teko", ["Ethiopia", "Heirloom Washed"], "Lemon zest, apricot, floral"),
   },
   {
     // Group split (his screenshot): $4.79 coffee + $0.59 inbound, awaiting confirmation.
     id: "split-anamorphic-ruronzi", date: "2026-12-17", roaster: "Anamorphic Coffee", vendor: "Anamorphic Coffee split",
-    coffee: "Ruronzi", detail: "Rwanda · group split", size: "30 g",
-    W: 56, H: 70, draw: splitBaggie("Anamorphic", ["Ruronzi", "Rwanda"], "30g"),
+    coffee: "Ruronzi", detail: "Gesha, natural · Karongi, Rwanda · group split", size: "30 g",
+    W: 96, H: 96, draw: anamorphicBag("Ruronzi", ["COUNTRY   RWANDA", "REGION    KARONGI, WESTERN PROVINCE", "PROCESS   NATURAL", "VARIETAL  GESHA", "NOTES     BLACKBERRY COULIS,", "          MAKRUT LIME, VANILLA"], "30g"),
   },
   {
     // Early-access add-on, 100 g per the order email. Details and art from Ankit's screenshot of CETO's listing.
@@ -759,31 +802,31 @@ const BAGS = [
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
     id: "split-wonton-lenin-flores", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Lenin Flores Washed Gesha", detail: "Gesha, washed · Peru · group split", size: "15 g",
-    W: 48, H: 62, draw: splitBaggie("Wonton", ["Lenin Flores", "Gesha"], "15g"),
+    W: 52, H: 70, draw: genericSplitPouch("Lenin Flores", ["Washed Gesha", "Peru"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
     id: "split-wonton-habtamu-danche", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Habtamu Danche Washed Heirlooms", detail: "Heirloom, washed · Danche, Ethiopia · group split", size: "15 g",
-    W: 48, H: 62, draw: splitBaggie("Wonton", ["Habtamu", "Danche"], "15g"),
+    W: 52, H: 70, draw: genericSplitPouch("Habtamu Danche", ["Washed Heirlooms", "Ethiopia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
     id: "split-wonton-jorge-rojas", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Jorge Rojas Washed Chiroso", detail: "Chiroso, washed · Colombia · group split", size: "15 g",
-    W: 48, H: 62, draw: splitBaggie("Wonton", ["Jorge Rojas", "Chiroso"], "15g"),
+    W: 52, H: 70, draw: genericSplitPouch("Jorge Rojas", ["Washed Chiroso", "Colombia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
     id: "split-wonton-bare", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Bare Special Prep", detail: "Special prep · Ethiopia · group split", size: "15 g",
-    W: 48, H: 62, draw: splitBaggie("Wonton", ["Bare", "Special Prep"], "15g"),
+    W: 52, H: 70, draw: genericSplitPouch("Bare", ["Special Prep", "Ethiopia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
     id: "split-wonton-basha-bekele", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Basha Bekele Gonjobe Natural", detail: "Natural · Gonjobe, Ethiopia · group split", size: "15 g",
-    W: 48, H: 62, draw: splitBaggie("Wonton", ["Basha Bekele", "Gonjobe"], "15g"),
+    W: 52, H: 70, draw: genericSplitPouch("Basha Bekele", ["Gonjobe Natural", "Ethiopia"], "15g"),
   },
 ];
 
