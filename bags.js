@@ -351,6 +351,41 @@ function baseCoatPouch(name, lines) {
   }, { zip: true, notch: true, shade: 0.12 });
 }
 
+// CETO Yule calendar bag: the calendar's card art (cream ground, pale blue spiral, orange sun face,
+// dark green branches, blue snowflake stars) with a small CETO label. From Ankit's screenshot of the listing.
+function cetoYuleBag(no, name, line, notes) {
+  return (W, H) => flatBag(W, H, "#E8E2CF", (f) => {
+    const cx = f.x + f.w * 0.56, cy = f.y + f.h * 0.3;
+    let sp = "";
+    for (let a = 0; a <= 13.5; a += 0.25) { const r = 2.9 * a; sp += (a ? " L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a) * 0.95).toFixed(1); }
+    const ray = Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `${(cx + 9 * Math.cos(a)).toFixed(1)},${(cy + 9 * Math.sin(a)).toFixed(1)} ${(cx + 5.5 * Math.cos(a + 0.22)).toFixed(1)},${(cy + 5.5 * Math.sin(a + 0.22)).toFixed(1)}`; }).join(" ");
+    const star = (x, y, r = 3) => [0, 1, 2, 3].map((i) => { const a = (i * Math.PI) / 4; return `<path d="M${(x - r * Math.cos(a)).toFixed(1)},${(y - r * Math.sin(a)).toFixed(1)} L${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}" stroke="#5FA8D8" stroke-width="1.4" stroke-linecap="round"/>`; }).join("");
+    const branch = (x, y, len, ang) => {
+      const ex = x + len * Math.cos(ang), ey = y - len * Math.sin(ang);
+      let d = `M${x},${y} L${ex.toFixed(1)},${ey.toFixed(1)}`;
+      for (let k = 1; k <= 5; k++) { const bx = x + (len * k / 6) * Math.cos(ang), by = y - (len * k / 6) * Math.sin(ang), l = 7 - k * 0.7;
+        d += ` M${bx.toFixed(1)},${by.toFixed(1)} l${(l * Math.cos(ang + 0.8)).toFixed(1)},${(-l * Math.sin(ang + 0.8)).toFixed(1)} M${bx.toFixed(1)},${by.toFixed(1)} l${(l * Math.cos(ang - 0.8)).toFixed(1)},${(-l * Math.sin(ang - 0.8)).toFixed(1)}`; }
+      return `<path d="${d}" fill="none" stroke="#24402A" stroke-width="1.3" stroke-linecap="round"/>`;
+    };
+    const lx = f.x + 5, lw = f.w - 10, ly = f.y + f.h * 0.66, lh = f.h * 0.31;
+    const cid = uid();
+    return `<defs><clipPath id="${cid}"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="2"/></clipPath></defs><g clip-path="url(#${cid})">
+      <path d="${sp}" fill="none" stroke="#B9CDE6" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      <polygon points="${ray}" fill="#EE9A3E"/><circle cx="${cx}" cy="${cy}" r="5.6" fill="#EE9A3E"/>
+      <path d="M${cx - 2.6},${cy - 0.6} q1,0.8 2,0 M${cx + 0.6},${cy - 0.6} q1,0.8 2,0 M${cx - 1.2},${cy + 2.4} q1.2,0.8 2.4,0" fill="none" stroke="${INK}" stroke-width=".55"/>
+      ${t(f.x + f.w - 9, cy + 12, 5, no, { f: F.serif, fill: "#4C5FA8" })}
+      ${branch(f.x - 2, f.y + f.h * 0.68, 46, 0.95)}${branch(f.x + 22, f.y + f.h * 0.7, 30, 0.8)}
+      ${star(f.x + 10, f.y + 22)}${star(f.x + 13, f.y + f.h * 0.48)}${star(f.x + f.w * 0.6, f.y + f.h * 0.56, 2.5)}
+      <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="#FBF8EE" ${st(1.4)}/>
+      ${t(lx + 3, ly + 7.5, 6, "CETO", { f: F.serif, w: 700, a: "start" })}${t(lx + lw - 3, ly + 7.5, 4.2, "No. " + no, { f: F.serif, a: "end" })}
+      ${t(lx + 3, ly + 13.5, 3.6, name, { a: "start", w: 600 })}
+      ${t(lx + 3, ly + 18.5, 2.7, line, { a: "start" })}
+      ${t(lx + 3, ly + 23.5, 2.7, notes, { a: "start", style: "italic" })}
+      ${t(lx + lw - 2, ly + lh - 2.5, 2.8, "100g", { a: "end", w: 600 })}
+    </g>`;
+  }, { g: 8, crimp: true });
+}
+
 const BAGS = [
   // ---- August 2026
   {
@@ -681,10 +716,10 @@ const BAGS = [
     W: 96, H: 124, draw: baseCoatPouch("San Luis Laguna", ["Sudan Rume · Washed", "Tolima, Colombia", "Rhubarb · Gooseberry · Violet"]),
   },
   {
-    // Early-access add-on; the email lists it as a 100 g bag. CETO's site doesn't list this coffee's details.
+    // Early-access add-on, 100 g per the order email. Details and art from Ankit's screenshot of CETO's listing.
     id: "ceto-rested-yule-14", date: "2026-12-18", roaster: "CETO", vendor: "CETO",
-    coffee: "Rested Yule Coffee No. 14", detail: "Advent calendar coffee No. 14, rested", size: "100 g",
-    W: 100, H: 116, draw: cetoBag("Yule No. 14", "Rested · Yule calendar", [], null, "100g"),
+    coffee: "No. 14, Esmeralda Private Collection", detail: "Gesha, washed · Panama · rested Yule calendar coffee", size: "100 g",
+    W: 100, H: 124, draw: cetoYuleBag("14", "Esmeralda Private Collection", "PANAMA · GESHA · WASHED", "Jasmine, Florals, Citrus Candy"),
   },
 ];
 
