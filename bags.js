@@ -353,7 +353,7 @@ function baseCoatPouch(name, lines) {
 
 // CETO Yule calendar bag: the calendar's card art (cream ground, pale blue spiral, orange sun face,
 // dark green branches, blue snowflake stars) with a small CETO label. From Ankit's screenshot of the listing.
-function cetoYuleBag(no, name, line, notes) {
+function cetoYuleBag(no, name, line, notes, art = true) {
   return (W, H) => flatBag(W, H, "#E8E2CF", (f) => {
     const cx = f.x + f.w * 0.56, cy = f.y + f.h * 0.3;
     let sp = "";
@@ -370,12 +370,13 @@ function cetoYuleBag(no, name, line, notes) {
     const lx = f.x + 5, lw = f.w - 10, ly = f.y + f.h * 0.66, lh = f.h * 0.31;
     const cid = uid();
     return `<defs><clipPath id="${cid}"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="2"/></clipPath></defs><g clip-path="url(#${cid})">
-      <path d="${sp}" fill="none" stroke="#B9CDE6" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      ${art ? `<path d="${sp}" fill="none" stroke="#B9CDE6" stroke-width="5" stroke-linecap="round" opacity=".9"/>
       <polygon points="${ray}" fill="#EE9A3E"/><circle cx="${cx}" cy="${cy}" r="5.6" fill="#EE9A3E"/>
       <path d="M${cx - 2.6},${cy - 0.6} q1,0.8 2,0 M${cx + 0.6},${cy - 0.6} q1,0.8 2,0 M${cx - 1.2},${cy + 2.4} q1.2,0.8 2.4,0" fill="none" stroke="${INK}" stroke-width=".55"/>
       ${t(f.x + f.w - 9, cy + 12, 5, no, { f: F.serif, fill: "#4C5FA8" })}
       ${branch(f.x - 2, f.y + f.h * 0.68, 46, 0.95)}${branch(f.x + 22, f.y + f.h * 0.7, 30, 0.8)}
-      ${star(f.x + 10, f.y + 22)}${star(f.x + 13, f.y + f.h * 0.48)}${star(f.x + f.w * 0.6, f.y + f.h * 0.56, 2.5)}
+      ${star(f.x + 10, f.y + 22)}${star(f.x + 13, f.y + f.h * 0.48)}${star(f.x + f.w * 0.6, f.y + f.h * 0.56, 2.5)}` : `${star(f.x + 12, f.y + 24)}${star(f.x + f.w - 14, f.y + 30, 2.6)}${star(f.x + 20, f.y + f.h * 0.52, 2.4)}${star(f.x + f.w * 0.7, f.y + f.h * 0.58, 3)}
+      ${t(f.x + f.w / 2, f.y + f.h * 0.48, 30, no, { f: F.serif, fill: "#4C5FA8" })}`}
       <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="#FBF8EE" ${st(1.4)}/>
       ${t(lx + 3, ly + 7.5, 6, "CETO", { f: F.serif, w: 700, a: "start" })}${t(lx + lw - 3, ly + 7.5, 4.2, "No. " + no, { f: F.serif, a: "end" })}
       ${t(lx + 3, ly + 13.5, 3.6, name, { a: "start", w: 600 })}
@@ -449,6 +450,23 @@ function genericSplitPouch(name, lines, grams) {
       ${lines.map((l, i) => t(lx + lw / 2, ly + 13 + i * 4.6, 3.3, l, { f: F.hand })).join("")}
       ${t(lx + lw / 2, ly + lh - 2.5, 3.2, grams, { w: 600 })}`;
   }, { zip: true, notch: false, shade: 0.14 });
+}
+
+// H&S Coffee Roasters: white label with spaced caps, bold producer and italic origin over three colour bands
+// (pink-to-cream fade, sage green, magenta). From the El Dorado auction lot's picture on hscoffeeroasters.com.
+function hsBag(kicker, name, origin, bands) {
+  return (W, H) => flatBag(W, H, "#FFFFFF", (f) => {
+    const x = f.x, w = f.w, y = f.y, h = f.h, gid = uid();
+    const by = y + h * 0.5, bh = h * 0.085;
+    return `<defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="${bands[0]}"/><stop offset="1" stop-color="${bands[1]}"/></linearGradient></defs>
+      ${t(x + w / 2, y + h * 0.24, 3.4, kicker, { w: 700, ls: 0.8 })}
+      ${t(x + w / 2, y + h * 0.32, 7.4, name, { w: 800 })}
+      ${t(x + w / 2, y + h * 0.39, 4.4, origin, { style: "italic" })}
+      <rect x="${x}" y="${by}" width="${w}" height="${bh}" fill="url(#${gid})"/>
+      <rect x="${x}" y="${by + bh}" width="${w}" height="${bh}" fill="${bands[2]}"/>
+      <rect x="${x}" y="${by + 2 * bh}" width="${w}" height="${bh}" fill="${bands[3]}"/>
+      ${t(x + w / 2, y + h * 0.86, 3, "H&S COFFEE ROASTERS · 100g", { w: 600, ls: 0.4 })}`;
+  }, { g: 7, crimp: true });
 }
 
 const BAGS = [
@@ -764,10 +782,10 @@ const BAGS = [
     W: 104, H: 122, draw: cetoBag("Maya Decaf", "Honduras · Mountain Water", ["Wild Flower Honey", "Raspberry Cordial", "Raisinets"], 1),
   },
   {
-    // December Hyperlight charge. CETO hasn't named the coffee yet (their newsletter says it's one from the advent calendar).
+    // December Hyperlight charge. CETO's Dec 19 newsletter names this month's Hyperlight coffee; details from CETO's listing.
     id: "ceto-hyperlight-20261215", date: "2026-12-15", roaster: "CETO", vendor: "CETO",
-    coffee: "Hyperlight subscription, December bag", detail: "Hyperlight roast · coffee not named yet", size: "115 g",
-    W: 104, H: 122, draw: cetoBag("Hyperlight Dec.", "Coffee to be announced", [], null),
+    coffee: "Rwanda Mbilima Hyper Light", detail: "December Hyperlight subscription bag · Bourbon, washed · Musa Mill, Gakenke, Rwanda", size: "115 g",
+    W: 104, H: 122, draw: cetoBag("Rwanda Mbilima", "Hyper light · Gakenke, Rwanda", ["Star Fruit", "Mulberries", "Matcha"], 0),
   },
   {
     // First Two Bag subscription box: December's coffees per Base Coat's subscription page. Details from Base Coat's listings.
@@ -827,6 +845,23 @@ const BAGS = [
     id: "split-wonton-basha-bekele", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
     coffee: "Basha Bekele Gonjobe Natural", detail: "Natural · Gonjobe, Ethiopia · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Basha Bekele", ["Gonjobe Natural", "Ethiopia"], "15g"),
+  },
+  {
+    // Auction lot; $72 list less a $10 Shop offer. Details and label from H&S's listing.
+    id: "hs-bernie-uhe-el-dorado", date: "2026-12-21", roaster: "H&S Coffee Roasters", vendor: "H&S Coffee Roasters",
+    coffee: "Bernie Uhe, El Dorado auction lot", detail: "Gesha, double-fermented washed · El Dorado, Loja, Ecuador", size: "100 g",
+    W: 96, H: 120, draw: hsBag("EL DORADO AUCTION LOT", "BERNIE UHE", "Loja, Ecuador", ["#E95D88", "#EFE6B0", "#AAC56E", "#DB63A3"]),
+  },
+  {
+    // Rested Yule calendar coffees bought on their own; CETO doesn't list their origins, and their card art isn't public.
+    id: "ceto-rested-yule-3", date: "2026-12-22", roaster: "CETO", vendor: "CETO",
+    coffee: "Rested Yule Coffee No. 3", detail: "Rested Yule calendar coffee · origin not listed", size: "100 g",
+    W: 100, H: 124, draw: cetoYuleBag("3", "Rested Yule Coffee No. 3", "ORIGIN NOT LISTED", "Roasted around Oct 22, rested", false),
+  },
+  {
+    id: "ceto-rested-yule-9", date: "2026-12-22", roaster: "CETO", vendor: "CETO",
+    coffee: "Rested Yule Coffee No. 9", detail: "Rested Yule calendar coffee · origin not listed", size: "100 g",
+    W: 100, H: 124, draw: cetoYuleBag("9", "Rested Yule Coffee No. 9", "ORIGIN NOT LISTED", "Roasted around Oct 22, rested", false),
   },
 ];
 
