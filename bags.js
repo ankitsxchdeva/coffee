@@ -370,7 +370,7 @@ function cetoYuleBag(no, name, line, notes, art = true) {
     const lx = f.x + 5, lw = f.w - 10, ly = f.y + f.h * 0.66, lh = f.h * 0.31;
     const cid = uid();
     return `<defs><clipPath id="${cid}"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="2"/></clipPath></defs><g clip-path="url(#${cid})">
-      ${art ? `<path d="${sp}" fill="none" stroke="#B9CDE6" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      ${typeof art === "function" ? art(f) : art ? `<path d="${sp}" fill="none" stroke="#B9CDE6" stroke-width="5" stroke-linecap="round" opacity=".9"/>
       <polygon points="${ray}" fill="#EE9A3E"/><circle cx="${cx}" cy="${cy}" r="5.6" fill="#EE9A3E"/>
       <path d="M${cx - 2.6},${cy - 0.6} q1,0.8 2,0 M${cx + 0.6},${cy - 0.6} q1,0.8 2,0 M${cx - 1.2},${cy + 2.4} q1.2,0.8 2.4,0" fill="none" stroke="${INK}" stroke-width=".55"/>
       ${t(f.x + f.w - 9, cy + 12, 5, no, { f: F.serif, fill: "#4C5FA8" })}
@@ -467,6 +467,46 @@ function hsBag(kicker, name, origin, bands) {
       <rect x="${x}" y="${by + 2 * bh}" width="${w}" height="${bh}" fill="${bands[3]}"/>
       ${t(x + w / 2, y + h * 0.86, 3, "H&S COFFEE ROASTERS · 100g", { w: 600, ls: 0.4 })}`;
   }, { g: 7, crimp: true });
+}
+
+// Card art for two Rested Yule calendar coffees, from Ankit's screenshots of CETO's listings.
+// No. 3: three red fly-agaric mushrooms with white spots on cream, "Three" in blackletter.
+function yuleArt3(f) {
+  const cap = (cx, cy, rx, ry, rot) => {
+    let seed = Math.round(cx * 7 + cy); const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const dots = Array.from({ length: 22 }, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.85;
+      return `<ellipse cx="${(cx + Math.cos(a) * rx * r).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * r).toFixed(1)}" rx=".9" ry=".6" fill="#F3EDE2"/>`; }).join("");
+    return `<g transform="rotate(${rot} ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#8E2430"/><ellipse cx="${cx - rx * 0.2}" cy="${cy - ry * 0.2}" rx="${rx * 0.6}" ry="${ry * 0.5}" fill="#A8323C" opacity=".6"/>${dots}</g>`;
+  };
+  const stem = (x1, y1, x2, y2, w) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="#D8D3D8" stroke-width="${w}" stroke-linecap="round"/>`;
+  const x = f.x, y = f.y, w = f.w, h = f.h;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.66}" fill="#F3EFE4"/>
+    ${stem(x + w * 0.52, y + h * 0.18, x + w * 0.5, y + h * 0.66, 5)}
+    ${stem(x + w * 0.18, y + h * 0.4, x + w * 0.24, y + h * 0.66, 4)}
+    ${stem(x + w * 0.86, y + h * 0.44, x + w * 0.84, y + h * 0.66, 4)}
+    <path d="M${x + w * 0.34},${y + h * 0.165} q${w * 0.18},${h * 0.04} ${w * 0.38},0" fill="none" stroke="#C9C5D6" stroke-width="1.2"/>
+    ${cap(x + w * 0.53, y + h * 0.14, w * 0.27, h * 0.05, -3)}
+    ${cap(x + w * 0.17, y + h * 0.37, w * 0.2, h * 0.08, -18)}
+    ${cap(x + w * 0.88, y + h * 0.41, w * 0.2, h * 0.08, 15)}
+    ${t(x + w * 0.55, y + h * 0.31, 9, "Three", { f: "'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif", w: 700, fill: "#1E2A22" })}`;
+}
+
+// No. 9: small dark-green and slate-blue spotted mushrooms in a ring around red "NINE", an orange star above, on sage.
+function yuleArt9(f) {
+  const x = f.x, y = f.y, w = f.w, h = f.h;
+  const shroom = (cx, cy, s, cap, stemC, spots = true) => `<path d="M${cx},${cy} l${-s * 0.15},${s * 1.1}" stroke="${stemC}" stroke-width="${(s * 0.35).toFixed(1)}" stroke-linecap="round"/>
+    <path d="M${cx - s * 0.7},${cy + s * 0.1} Q${cx},${cy - s * 1.1} ${cx + s * 0.7},${cy + s * 0.1} Z" fill="${cap}"/>
+    ${spots ? [[-0.3, -0.15], [0.05, -0.35], [0.35, -0.1], [-0.05, 0]].map(([dx, dy]) => `<circle cx="${(cx + dx * s).toFixed(1)}" cy="${(cy + dy * s).toFixed(1)}" r="${(s * 0.09).toFixed(1)}" fill="#8FB0BC"/>`).join("") : ""}`;
+  const sx = x + w * 0.5, sy = y + h * 0.16;
+  const star = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 2.6 : 7.5; return `${(sx + r * Math.cos(a)).toFixed(1)},${(sy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
+  const G = "#1F3A2E", B = "#6F8FA3";
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.66}" fill="#C7CEC1"/>
+    <polygon points="${star}" fill="#D98A3C"/>
+    ${t(x + w * 0.52, y + h * 0.39, 13, "NINE", { f: F.serif, w: 700, fill: "#B5403F", ls: 0.5 })}
+    ${shroom(x + w * 0.28, y + h * 0.2, 5, G, G)}${shroom(x + w * 0.62, y + h * 0.22, 5, G, G)}
+    ${shroom(x + w * 0.12, y + h * 0.33, 5, B, B, false)}${shroom(x + w * 0.9, y + h * 0.3, 5, G, G)}
+    ${shroom(x + w * 0.18, y + h * 0.44, 6, G, "#E6E8E2", false)}${shroom(x + w * 0.36, y + h * 0.5, 5, B, B, false)}
+    ${shroom(x + w * 0.5, y + h * 0.52, 3.6, G, G)}${shroom(x + w * 0.66, y + h * 0.5, 5.5, G, B)}${shroom(x + w * 0.84, y + h * 0.46, 6, G, G)}`;
 }
 
 const BAGS = [
@@ -853,15 +893,15 @@ const BAGS = [
     W: 96, H: 120, draw: hsBag("EL DORADO AUCTION LOT", "BERNIE UHE", "Loja, Ecuador", ["#E95D88", "#EFE6B0", "#AAC56E", "#DB63A3"]),
   },
   {
-    // Rested Yule calendar coffees bought on their own; CETO doesn't list their origins, and their card art isn't public.
+    // Rested Yule calendar coffees bought on their own; details and card art from Ankit's screenshots of CETO's listings.
     id: "ceto-rested-yule-3", date: "2026-12-22", roaster: "CETO", vendor: "CETO",
-    coffee: "Rested Yule Coffee No. 3", detail: "Rested Yule calendar coffee · origin not listed", size: "100 g",
-    W: 100, H: 124, draw: cetoYuleBag("3", "Rested Yule Coffee No. 3", "ORIGIN NOT LISTED", "Roasted around Oct 22, rested", false),
+    coffee: "No. 3, Peru Norandino Co-op", detail: "Field blend, washed · Peru · rested Yule calendar coffee", size: "100 g",
+    W: 100, H: 124, draw: cetoYuleBag("3", "Peru Norandino Co-op", "PERU · FIELD BLEND · WASHED", "Bergamot, Soft Florals, Sugar", yuleArt3),
   },
   {
     id: "ceto-rested-yule-9", date: "2026-12-22", roaster: "CETO", vendor: "CETO",
-    coffee: "Rested Yule Coffee No. 9", detail: "Rested Yule calendar coffee · origin not listed", size: "100 g",
-    W: 100, H: 124, draw: cetoYuleBag("9", "Rested Yule Coffee No. 9", "ORIGIN NOT LISTED", "Roasted around Oct 22, rested", false),
+    coffee: "No. 9, Long Miles Ninga", detail: "Bourbon field blend, washed · Burundi · rested Yule calendar coffee", size: "100 g",
+    W: 100, H: 124, draw: cetoYuleBag("9", "Long Miles Ninga", "BURUNDI · BOURBON FIELD BLEND · WASHED", "Lime, Peach, Jasmine Green Tea", yuleArt9),
   },
 ];
 
