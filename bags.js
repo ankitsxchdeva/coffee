@@ -866,13 +866,13 @@ const BAGS = [
   },
   {
     // Group split (his screenshot): estimate $2.60, awaiting confirmation.
-    id: "split-gwo-tadese-teko", date: "2026-12-17", roaster: "gwo", vendor: "gwo split",
+    id: "split-gwo-tadese-teko", date: "2026-12-17", roaster: "gwo", vendor: "beanpool.coffee",
     coffee: "Mr. Tadese Teko", detail: "Heirloom, washed · Halo Beriti, Yirgacheffe, Ethiopia · group split", size: "10 g",
     W: 74, H: 104, draw: gwoBag("Mr. Tadese Teko", ["Ethiopia", "Heirloom Washed"], "Lemon zest, apricot, floral"),
   },
   {
     // Group split (his screenshot): $4.79 coffee + $0.59 inbound, awaiting confirmation.
-    id: "split-anamorphic-ruronzi", date: "2026-12-17", roaster: "Anamorphic Coffee", vendor: "Anamorphic Coffee split",
+    id: "split-anamorphic-ruronzi", date: "2026-12-17", roaster: "Anamorphic Coffee", vendor: "beanpool.coffee",
     coffee: "Ruronzi", detail: "Gesha, natural · Karongi, Rwanda · group split", size: "30 g",
     W: 96, H: 96, draw: anamorphicBag("Ruronzi", ["COUNTRY   RWANDA", "REGION    KARONGI, WESTERN PROVINCE", "PROCESS   NATURAL", "VARIETAL  GESHA", "NOTES     BLACKBERRY COULIS,", "          MAKRUT LIME, VANILLA"], "30g"),
   },
@@ -884,31 +884,31 @@ const BAGS = [
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
-    id: "split-wonton-lenin-flores", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    id: "split-wonton-lenin-flores", date: "2026-12-19", roaster: "Wonton", vendor: "beanpool.coffee",
     coffee: "Lenin Flores Washed Gesha", detail: "Gesha, washed · Peru · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Lenin Flores", ["Washed Gesha", "Peru"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
-    id: "split-wonton-habtamu-danche", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    id: "split-wonton-habtamu-danche", date: "2026-12-19", roaster: "Wonton", vendor: "beanpool.coffee",
     coffee: "Habtamu Danche Washed Heirlooms", detail: "Heirloom, washed · Danche, Ethiopia · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Habtamu Danche", ["Washed Heirlooms", "Ethiopia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
-    id: "split-wonton-jorge-rojas", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    id: "split-wonton-jorge-rojas", date: "2026-12-19", roaster: "Wonton", vendor: "beanpool.coffee",
     coffee: "Jorge Rojas Washed Chiroso", detail: "Chiroso, washed · Colombia · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Jorge Rojas", ["Washed Chiroso", "Colombia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
-    id: "split-wonton-bare", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    id: "split-wonton-bare", date: "2026-12-19", roaster: "Wonton", vendor: "beanpool.coffee",
     coffee: "Bare Special Prep", detail: "Special prep · Ethiopia · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Bare", ["Special Prep", "Ethiopia"], "15g"),
   },
   {
     // Wonton group split (his screenshot): claimed Dec 19, price still $0.00 estimate.
-    id: "split-wonton-basha-bekele", date: "2026-12-19", roaster: "Wonton", vendor: "Wonton split",
+    id: "split-wonton-basha-bekele", date: "2026-12-19", roaster: "Wonton", vendor: "beanpool.coffee",
     coffee: "Basha Bekele Gonjobe Natural", detail: "Natural · Gonjobe, Ethiopia · group split", size: "15 g",
     W: 52, H: 70, draw: genericSplitPouch("Basha Bekele", ["Gonjobe Natural", "Ethiopia"], "15g"),
   },
