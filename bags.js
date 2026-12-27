@@ -249,11 +249,12 @@ function apollonPouch(sticker) {
   }, { shade: 0.3 });
 }
 
+// Flower Child Coffee: the squat white pouch of the Tamiru Tadesse bag, with each coffee's own label art.
 function flowerChildBag(art) {
-  return (W, H) => flatBag(W, H, "#EDEDE6", (f) => {
-    const lx = f.x + f.w * 0.1, lw = f.w * 0.8, ly = f.y + f.h * 0.2, lh = f.h * 0.64;
-    return `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#FBFAF7" ${st(1.6)}/>${art(lx, ly, lw, lh)}`;
-  }, { g: 12 });
+  return (W, H) => pouch(W, H, "#F4F4F1", (f) => {
+    const lx = f.x + f.w * 0.1, lw = f.w * 0.8, ly = f.y + f.h * 0.24, lh = f.h * 0.62;
+    return `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="#FBFAF7" ${st(1.6)}/>${art(lx, ly, lw, lh)}`;
+  }, { zip: false, notch: false });
 }
 
 // Matte white pouch with a big white label on the lower two-thirds: bold lines and a
@@ -338,17 +339,38 @@ function lumeBag(lines) {
   });
 }
 
-// Base Coat Coffee: plain white 100 g pouch with a kraft label. Stand-in look until there's a photo of the real bag.
-function baseCoatPouch(name, lines) {
-  return (W, H) => pouch(W, H, "#F4F1EA", (f) => {
-    const lx = f.x + 9, lw = f.w - 18, ly = f.y + f.h * 0.3, lh = f.h * 0.5;
-    return `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="#D9BF94" ${st(1.5)}/>
-      ${t(lx + lw / 2, ly + 11, 7.5, "BASE COAT", { f: F.sans, w: 700, ls: 0.6 })}
-      <path d="M${lx + 6},${ly + 15} L${lx + lw - 6},${ly + 15}" stroke="${INK}" stroke-width="1"/>
-      ${t(lx + lw / 2, ly + 25, name.length > 12 ? 6.4 : 7.4, name, { f: F.hand, w: 600 })}
-      ${lines.map((l, i) => t(lx + lw / 2, ly + 34 + i * 6, 3.6, l, { f: F.sans })).join("")}
-      ${t(lx + lw / 2, ly + lh - 4, 3.6, "100g · EXTRA LIGHT", { w: 600 })}`;
-  }, { zip: true, notch: true, shade: 0.12 });
+// Base Coat Coffee: frosted clear stand-up pouch (zip, hang hole, beans showing at the bottom) with a coloured label:
+// "BASE COAT / COFFEE DROPS", the lot name, a five-colour swatch strip, notes, origin lines and a QR square.
+// From Ankit's photo of his bags.
+function baseCoatPouch(name, label, ink, swatch, notes, origin) {
+  return (W, H) => {
+    const x = 5, y = 5, w = W - 10, h = H - 10;
+    let seed = name.length * 13; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const beans = Array.from({ length: 22 }, () => { const bx = x + 6 + rnd() * (w - 12), by = y + h * 0.62 + rnd() * h * 0.32, a = Math.round(rnd() * 180);
+      return `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="3.4" ry="2.4" fill="#3B2418" opacity=".55" transform="rotate(${a} ${bx.toFixed(1)} ${by.toFixed(1)})"/>`; }).join("");
+    const lx = x + 6, lw = w - 12, ly = y + h * 0.36, lh = h * 0.47;
+    const F2 = "'Bungee', 'Arial Black', Impact, sans-serif";
+    const sw = (lw - 6) / 5, sy = ly + lh * 0.3, sh = lh * 0.26;
+    const qx = lx + lw - 13, qy = ly + lh * 0.66;
+    const qr = Array.from({ length: 25 }, (_, k) => (rnd() > 0.45 ? `<rect x="${(qx + (k % 5) * 2).toFixed(1)}" y="${(qy + Math.floor(k / 5) * 2).toFixed(1)}" width="2" height="2" fill="${ink}"/>` : "")).join("");
+    return `<path d="M${x + 2},${y} L${x + w - 2},${y} Q${x + w},${y} ${x + w},${y + 2} L${x + w},${y + h - 4} Q${x + w},${y + h} ${x + w - 4},${y + h} L${x + 4},${y + h} Q${x},${y + h} ${x},${y + h - 4} L${x},${y + 2} Q${x},${y} ${x + 2},${y} Z" fill="#F4F4F6"/>
+      ${beans}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#FFFFFF" opacity=".35"/>
+      <circle cx="${x + w / 2}" cy="${y + 5}" r="1.8" fill="#FBF6EC" stroke="${INK}" stroke-opacity=".3" stroke-width=".8"/>
+      <path d="M${x + 1},${y + h * 0.1} L${x + w - 1},${y + h * 0.1}" stroke="${INK}" stroke-opacity=".22" stroke-width="1.2"/>
+      <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="${label}"/>
+      ${t(lx + 3, ly + 6.5, 5.4, "BASE", { f: F2, fill: ink, a: "start", w: 900 })}${t(lx + 3, ly + 11.5, 5.4, "COAT", { f: F2, fill: ink, a: "start", w: 900 })}
+      ${t(lx + 3, ly + 14.3, 1.8, "COFFEE DROPS", { fill: ink, a: "start", w: 700 })}
+      ${name.map((n, k) => t(lx + lw - 3, ly + 5 + k * 3.1, 2.6, n, { f: F2, fill: ink, a: "end", w: 900 })).join("")}
+      <rect x="${lx + 3}" y="${sy}" width="${lw - 6}" height="${sh}" fill="none" stroke="${ink}" stroke-width=".8"/>
+      ${swatch.map((c, k) => `<rect x="${(lx + 3 + k * sw).toFixed(1)}" y="${sy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}" fill="${c}"/>`).join("")}
+      ${t(lx + 3, sy + sh + 4, 1.8, notes, { f: F2, fill: ink, a: "start", w: 700 })}
+      ${origin.map((o, k) => t(lx + 3, qy + 1.5 + k * 2.6, 2, o, { f: F2, fill: ink, a: "start", w: 700 })).join("")}
+      ${qr}
+      ${t(lx + 3, ly + lh - 2.5, 1.8, "LIGHTLY TOASTED COFFEE", { f: F2, fill: ink, a: "start", w: 700 })}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" ${st(2)}/>
+      ${shine(x + 6, y + 18, h * 0.3, 0.7)}`;
+  };
 }
 
 // CETO Yule calendar bag: the calendar's card art (cream ground, pale blue spiral, orange sun face,
@@ -739,8 +761,8 @@ const BAGS = [
   {
     id: "flowerchild-danche", date: "2026-11-22", roaster: "Flower Child Coffee", vendor: "Flower Child Coffee",
     coffee: "Danche", detail: "Fully washed · Gedeb, Ethiopia", size: "250 g",
-    W: 120, H: 152, draw: flowerChildBag((lx, ly, lw, lh) => `
-      ${t(lx + 6, ly + 20, 20, "Danche", { f: F.script, a: "start", w: 700 })}
+    W: 128, H: 124, draw: flowerChildBag((lx, ly, lw, lh) => `
+      ${t(lx + 6, ly + 20, 17, "Danche", { f: F.script, a: "start", w: 700 })}
       <path d="M${lx + 42},${ly + 19} q14,4 20,-6" fill="none" ${st(1.4)}/>
       ${["WOLISHO & DEGA", "GEDEB, ETHIOPIA", "1,950-2,200 METERS", "FULLY WASHED", "HARVEST: DEC. 2025", "FLOWERCHILDCOFFEE.COM"].map((s, i) => t(lx + 6, ly + 31 + i * 6, 3.6, s, { f: F.hand, a: "start" })).join("")}
       ${t(lx + lw / 2, ly + lh - 4, 5, "250g. of coffee", { f: F.script })}
@@ -753,7 +775,7 @@ const BAGS = [
   {
     id: "flowerchild-decaf-divino", date: "2026-11-22", roaster: "Flower Child Coffee", vendor: "Flower Child Coffee",
     coffee: "Decaf Divino", detail: "Washed, E.A. decaf · Huila, Colombia", size: "250 g",
-    W: 120, H: 152, draw: flowerChildBag((lx, ly, lw, lh) => `
+    W: 128, H: 124, draw: flowerChildBag((lx, ly, lw, lh) => `
       ${t(lx + lw / 2, ly + 19, 15, "Decaf Divino", { f: F.brush })}
       ${["Caturra, Castillo & V.Colombia", "Suaza, Huila, Colombia", "1300-1900 Meters Above Sea Level", "Washed E.A. Decaffeination", "Harvested September 2025"].map((s, i) => t(lx + 6, ly + 32 + i * 7, 4, s, { f: F.hand, a: "start" })).join("")}
       ${t(lx + 6, ly + lh - 6, 3.6, "FLOWERCHILDCOFFEE.COM  250G.", { f: F.hand, a: "start" })}`),
@@ -799,15 +821,15 @@ const BAGS = [
     }, { zip: false, notch: false }),
   },
   {
-    // Free Discord sample (only shipping paid); 150 g each per Ankit. Details from Lume's shop listings.
+    // Free Discord sample (only shipping paid); 50 g each per Ankit (corrected Dec 27). Details from Lume's shop listings.
     id: "lume-danche", date: "2026-11-27", roaster: "Lume Roasters", vendor: "Lume Roasters",
-    coffee: "Danche", detail: "Landrace, washed · Geden, Ethiopia", size: "150 g",
-    W: 100, H: 132, draw: lumeBag(["Habtamu Fikadu | Geden, Ethiopia", "Landrace | Washed", "Apricot, Melon, Pineapple", "Floral"]),
+    coffee: "Danche", detail: "Landrace, washed · Geden, Ethiopia", size: "50 g",
+    W: 84, H: 108, draw: lumeBag(["Habtamu Fikadu | Geden, Ethiopia", "Landrace | Washed", "Apricot, Melon, Pineapple", "Floral"]),
   },
   {
     id: "lume-kiambu", date: "2026-11-27", roaster: "Lume Roasters", vendor: "Lume Roasters",
-    coffee: "Kiambu AA", detail: "SL28, SL34 & Ruiru 11, washed · Kaira-ini, Kiambu, Kenya", size: "150 g",
-    W: 100, H: 132, draw: lumeBag(["Kaira-ini | Kiambu, Kenya", "SL28, SL34, Ruiru 11 | Washed", "Blackberry, Grapefruit, Clove", "Tangy"]),
+    coffee: "Kiambu AA", detail: "SL28, SL34 & Ruiru 11, washed · Kaira-ini, Kiambu, Kenya", size: "50 g",
+    W: 84, H: 108, draw: lumeBag(["Kaira-ini | Kiambu, Kenya", "SL28, SL34, Ruiru 11 | Washed", "Blackberry, Grapefruit, Clove", "Tangy"]),
   },
   {
     // Pink sleeve and lines from Ankit's photo of the box.
@@ -828,15 +850,19 @@ const BAGS = [
     W: 104, H: 122, draw: cetoBag("Rwanda Mbilima", "Hyper light · Gakenke, Rwanda", ["Star Fruit", "Mulberries", "Matcha"], 0),
   },
   {
-    // First Two Bag subscription box: December's coffees per Base Coat's subscription page. Details from Base Coat's listings.
+    // First Two Bag subscription box. The coffees and label look come from Ankit's photo of the bags (doc ids kept from the first guess).
     id: "basecoat-eliza-3x3", date: "2026-12-15", roaster: "Base Coat Coffee", vendor: "Base Coat Coffee",
-    coffee: "Eliza Green Tip Gesha, 3x3", detail: "Green Tip Gesha, washed (72 hr oxidation, 3 days in mucilage) · Choco Vilcamundo, Ecuador", size: "100 g",
-    W: 96, H: 124, draw: baseCoatPouch("Eliza 3x3", ["Green Tip Gesha · Washed", "Ecuador", "Hibiscus · Red Berries"]),
+    coffee: "Alo Faficho Zero Hour Washed 74158", detail: "74158, zero hour washed · Alo Safo site, Faficho village, Bensa, Sidama, Ethiopia · 2300-2390 masl", size: "100 g",
+    W: 92, H: 132, draw: baseCoatPouch(["ALO FAFICHO", "ZERO HOUR", "WASHED", "74158"], "#F3A190", "#5B2A8C",
+      ["#F7CFC3", "#EE7E79", "#C9559B", "#9A3F9F", "#5A2A8C"], "MULBERRY, WHITE PEACH, ORANGE FLORALS, PLUSH",
+      ["ALO SAFO SITE", "FAFICHO VILLAGE", "BENSA, SIDAMA, ETHIOPIA", "2300 - 2390 MASL"]),
   },
   {
     id: "basecoat-san-luis-laguna", date: "2026-12-15", roaster: "Base Coat Coffee", vendor: "Base Coat Coffee",
-    coffee: "San Luis \"Laguna\" Sudan Rume", detail: "Sudan Rume, traditionally washed · San Luis, Tolima, Colombia", size: "100 g",
-    W: 96, H: 124, draw: baseCoatPouch("San Luis Laguna", ["Sudan Rume · Washed", "Tolima, Colombia", "Rhubarb · Gooseberry · Violet"]),
+    coffee: "Kimatu AB Washed SL28 SL34", detail: "SL28 & SL34, washed · Kimatu Coffee Factory, Rwama Farmers Co-op, Kirinyaga, Kenya · 1700 masl", size: "100 g",
+    W: 92, H: 132, draw: baseCoatPouch(["KIMATU AB", "WASHED", "SL28 SL34"], "#6E94E8", "#DCC6F4",
+      ["#5C84DD", "#7FA4C8", "#A2DCCF", "#C3EEDD", "#DDB9E8"], "STRAWBERRY, CUCUMBER, RHUBARB, ROSE",
+      ["KIMATU COFFEE FACTORY", "RWAMA FARMERS CO-OP", "KIRINYAGA COUNTY, KENYA", "1700 MASL"]),
   },
   {
     // Group split (his screenshot): estimate $2.60, awaiting confirmation.
