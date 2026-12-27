@@ -476,7 +476,7 @@ function genericSplitPouch(name, lines, grams) {
 
 // H&S Coffee Roasters: white label with spaced caps, bold producer and italic origin over three colour bands
 // (pink-to-cream fade, sage green, magenta). From the El Dorado auction lot's picture on hscoffeeroasters.com.
-function hsBag(kicker, name, origin, bands) {
+function hsBag(kicker, name, origin, bands, size = "100g") {
   return (W, H) => flatBag(W, H, "#FFFFFF", (f) => {
     const x = f.x, w = f.w, y = f.y, h = f.h, gid = uid();
     const by = y + h * 0.5, bh = h * 0.085;
@@ -487,7 +487,7 @@ function hsBag(kicker, name, origin, bands) {
       <rect x="${x}" y="${by}" width="${w}" height="${bh}" fill="url(#${gid})"/>
       <rect x="${x}" y="${by + bh}" width="${w}" height="${bh}" fill="${bands[2]}"/>
       <rect x="${x}" y="${by + 2 * bh}" width="${w}" height="${bh}" fill="${bands[3]}"/>
-      ${t(x + w / 2, y + h * 0.86, 3, "H&S COFFEE ROASTERS · 100g", { w: 600, ls: 0.4 })}`;
+      ${t(x + w / 2, y + h * 0.86, 3, `H&S COFFEE ROASTERS · ${size}`, { w: 600, ls: 0.4 })}`;
   }, { g: 7, crimp: true });
 }
 
@@ -915,8 +915,8 @@ const BAGS = [
   {
     // Auction lot; $72 list less a $10 Shop offer. Details and label from H&S's listing.
     id: "hs-bernie-uhe-el-dorado", date: "2026-12-21", roaster: "H&S Coffee Roasters", vendor: "H&S Coffee Roasters",
-    coffee: "Bernie Uhe, El Dorado auction lot", detail: "Gesha, double-fermented washed · El Dorado, Loja, Ecuador", size: "100 g",
-    W: 96, H: 120, draw: hsBag("EL DORADO AUCTION LOT", "BERNIE UHE", "Loja, Ecuador", ["#E95D88", "#EFE6B0", "#AAC56E", "#DB63A3"]),
+    coffee: "Bernie Uhe, El Dorado auction lot", detail: "Gesha, double-fermented washed · El Dorado, Loja, Ecuador · split with a friend", size: "50 g",
+    W: 96, H: 120, draw: hsBag("EL DORADO AUCTION LOT", "BERNIE UHE", "Loja, Ecuador", ["#E95D88", "#EFE6B0", "#AAC56E", "#DB63A3"], "50g"),
   },
   {
     // Rested Yule calendar coffees bought on their own; details and card art from Ankit's screenshots of CETO's listings.
